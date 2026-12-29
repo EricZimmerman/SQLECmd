@@ -1,0 +1,43 @@
+Description: Cursor IDE Agent Sessions and Global State
+Author: h4sec
+Email: h4h4hh4h4hh4@gmail.com
+Id: a82f294d-0b29-4a99-9758-95786f783c6f
+Version: 1.0
+CSVPrefix: CursorIDE
+FileName: state.vscdb
+IdentifyQuery: SELECT count(*) FROM sqlite_master WHERE type='table' AND (name='cursorDiskKV' OR name='ItemTable');
+IdentifyValue: 2
+Queries:
+    -
+        Name: Composer Sessions
+        Query: |
+                SELECT
+                key AS RecordKey,
+                json_extract(value, '$.composerId') AS ComposerId,
+                json_extract(value, '$.status') AS Status,
+                json_extract(value, '$._v') AS SchemaVersion,
+                length(value) AS PayloadBytes
+                FROM cursorDiskKV
+                WHERE key LIKE 'composerData:%'
+                ORDER BY key ASC
+        BaseFileName: ComposerSessions
+    -
+        Name: Agent Transcript Bubbles
+        Query: |
+                SELECT
+                key AS BubbleKey,
+                length(value) AS PayloadBytes,
+                substr(value, 1, 32768) AS ValuePreview
+                FROM cursorDiskKV
+                WHERE key LIKE 'bubbleId:%'
+                ORDER BY key ASC
+        BaseFileName: AgentTranscriptBubbles
+
+# Documentation
+# Cursor IDE stores agent composer metadata and conversation bubbles in state.vscdb
+# under the cursorDiskKV table (keys prefixed with composerData: and bubbleId:).
+# Paths:
+#   Windows: %APPDATA%\Cursor\User\globalStorage\state.vscdb
+#   macOS:   ~/Library/Application Support/Cursor/User/globalStorage/state.vscdb
+#   Linux:   ~/.config/Cursor/User/globalStorage/state.vscdb
+# Related upstream definition: https://github.com/Velocidex/SQLiteHunter/blob/master/definitions/CursorIDE_AgentSessions.yaml
