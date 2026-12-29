@@ -2,7 +2,7 @@ Description: Chromium Browser Network Action Predictor
 Author: Andrew Rathbun
 Email: andrew.d.rathbun@gmail.com
 Id: ecca7ec3-3c7d-4c79-a394-091e7d7f4f97
-Version: 1.0
+Version: 1.1
 CSVPrefix: ChromiumBrowser
 FileName: Network Action Predictor
 IdentifyQuery: SELECT count(*) FROM sqlite_master WHERE type='table' AND (name='resource_prefetch_predictor_host_redirect' OR name='network_action_predictor' OR name='resource_prefetch_predictor_metadata');
@@ -18,8 +18,7 @@ Queries:
                 network_action_predictor.number_of_hits AS NumberOfHits,
                 network_action_predictor.number_of_misses AS NumberOfMisses
                 FROM
-                network_action_predictor,
-                resource_prefetch_predictor_host_redirect
+                network_action_predictor
                 ORDER BY
                 network_action_predictor.id ASC
         BaseFileName: NetworkActionPredictor
