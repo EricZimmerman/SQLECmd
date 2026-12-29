@@ -2,7 +2,7 @@ Description: Firefox Cookies
 Author: Heather Mahalik and Andrew Rathbun
 Email: hmahalik@gmail.com, andrew.d.rathbun@gmail.com
 Id: 7be83590-8260-4c8a-9b75-c5f82290ebc2
-Version: 0.4
+Version: 0.5
 CSVPrefix: Firefox
 FileName: cookies.sqlite
 IdentifyQuery: SELECT count(*) FROM sqlite_master WHERE type='table' AND (name='moz_cookies');
@@ -18,7 +18,12 @@ Queries:
                moz_cookies.value AS Value,
                datetime( moz_cookies.creationTime / 1000000, 'UNIXEPOCH' ) AS "Creation Time",
                datetime( moz_cookies.lastAccessed / 1000000, 'UNIXEPOCH' ) AS "Last Accessed Time",
-               datetime( moz_cookies.expiry, 'UNIXEPOCH' ) AS Expiration,
+               CASE
+               WHEN moz_cookies.expiry > 253402300799 THEN
+               datetime( moz_cookies.expiry / 1000, 'UNIXEPOCH' )
+               ELSE
+               datetime( moz_cookies.expiry, 'UNIXEPOCH' )
+               END AS Expiration,
                CASE
 
                WHEN moz_cookies.isSecure = 0 THEN
@@ -46,3 +51,4 @@ Queries:
 # https://www.digitalforensics.com/blog/an-overview-of-web-browser-forensics/
 # Use SQLECmd in conjunction with the Firefox KAPE Target: https://github.com/EricZimmerman/KapeFiles/blob/master/Targets/Browsers/Firefox.tkape
 # Please note, timestamps will be in UTC, not Local Time
+# Firefox 142 and later store expiry in milliseconds instead of seconds. 253402300799 is 9999-12-31 23:59:59 in seconds, so anything larger is milliseconds

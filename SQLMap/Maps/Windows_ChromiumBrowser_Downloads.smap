@@ -2,7 +2,7 @@ Description: Chromium Browser Downloads
 Author: Andrew Rathbun, Reece394
 Email: andrew.d.rathbun@gmail.com
 Id: 0b575bcf-ade3-44e5-8162-eb52a96c2b06
-Version: 1.3
+Version: 1.4
 CSVPrefix: ChromiumBrowser
 FileName: History
 IdentifyQuery: SELECT count(*) FROM sqlite_master WHERE type='table' AND (name='urls' OR name='visits' OR name='downloads' OR name='segments' OR name='keyword_search_terms');
@@ -21,7 +21,12 @@ Queries:
                 downloads.total_bytes AS TotalBytes,
                 datetime( downloads.start_time / 1000000 + ( strftime( '%s', '1601-01-01' ) ), 'unixepoch' ) AS StartTime,
                 datetime( downloads.end_time / 1000000 + ( strftime( '%s', '1601-01-01' ) ), 'unixepoch' ) AS EndTime,
-                datetime( downloads.opened / 1000000 + ( strftime( '%s', '1601-01-01' ) ), 'unixepoch' ) AS Opened,
+                CASE
+                WHEN downloads.opened = 1 THEN
+                'Yes'
+                WHEN downloads.opened = 0 THEN
+                'No'
+                END AS Opened,
                 datetime( downloads.last_access_time / 1000000 + ( strftime( '%s', '1601-01-01' ) ), 'unixepoch' ) AS LastAccessTime,
                 downloads.last_modified AS LastModified,
                 CASE
